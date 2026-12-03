@@ -1,56 +1,105 @@
+<?php
+function e($valor): string {
+    return htmlspecialchars((string) ($valor ?? ''), ENT_QUOTES, 'UTF-8');
+}
+
+$jogos = is_array($jogos ?? null) ? $jogos : [];
+
+$nomeDoJogo   = trim((string) ($_GET['nomeDoJogo'] ?? ''));
+$categoria    = trim((string) ($_GET['categoria'] ?? ''));
+$qtdJogadores = trim((string) ($_GET['qtdJogadores'] ?? ''));
+$duracaoJogo  = trim((string) ($_GET['duracaoJogo'] ?? ''));
+$status       = trim((string) ($_GET['status'] ?? ''));
+
+$categorias = ['Estratégia', 'Cooperativo', 'Party Game'];
+foreach ($jogos as $j) {
+    if (!empty($j->categoria) && !in_array($j->categoria, $categorias, true)) {
+        $categorias[] = $j->categoria;
+    }
+}
+?>
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <title>Catálogo de Jogos - Toca da Bruxa</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>A Toca da Bruxa – Jogos</title>
+    <link rel="stylesheet" href="public/css/toca.css">
 </head>
 <body>
-    <h1>Catálogo de Jogos</h1>
+    <header class="toca-header">
+        <h1>A Toca da Bruxa</h1>
+        <p>Catálogo de Jogos</p>
+    </header>
 
-    <form method="GET" action="index.php">
-        <input type="hidden" name="rota" value="jogos">
+    <main class="toca-container">
+        <form class="toca-busca" method="GET" action="">
+            <input type="hidden" name="rota" value="jogos">
 
-        <input type="text" name="nomeDoJogo" placeholder="Buscar por nome..." value="<?= htmlspecialchars($_GET['nomeDoJogo'] ?? '') ?>">
+            <label>
+                Nome do jogo
+                <input type="text" name="nomeDoJogo" value="<?= e($nomeDoJogo) ?>" placeholder="Ex.: Catan">
+            </label>
 
-        <select name="categoria">
-            <option value="">Todas as categorias</option>
-            <option value="Estratégia" <?= ($_GET['categoria'] ?? '') === 'Estratégia' ? 'selected' : '' ?>>Estratégia</option>
-            <option value="Party Game" <?= ($_GET['categoria'] ?? '') === 'Party Game' ? 'selected' : '' ?>>Party Game</option>
-            <option value="Cooperativo" <?= ($_GET['categoria'] ?? '') === 'Cooperativo' ? 'selected' : '' ?>>Cooperativo</option>
-            <option value="Terror" <?= ($_GET['categoria'] ?? '') === 'Terror' ? 'selected' : '' ?>>Terror</option>
-        </select>
+            <label>
+                Categoria
+                <select name="categoria">
+                    <option value="">Todas</option>
+                    <?php foreach ($categorias as $cat): ?>
+                        <option value="<?= e($cat) ?>" <?= $categoria === $cat ? 'selected' : '' ?>><?= e($cat) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </label>
 
-        <input type="text" name="qtdJogadores" placeholder="Qtd. jogadores (ex: 4)" value="<?= htmlspecialchars($_GET['qtdJogadores'] ?? '') ?>">
+            <label>
+                Jogadores
+                <input type="text" name="qtdJogadores" value="<?= e($qtdJogadores) ?>" placeholder="Ex.: 3 a 4">
+            </label>
 
-        <input type="text" name="duracaoJogo" placeholder="Duração (ex: 60 min)" value="<?= htmlspecialchars($_GET['duracaoJogo'] ?? '') ?>">
+            <label>
+                Duração
+                <input type="text" name="duracaoJogo" value="<?= e($duracaoJogo) ?>" placeholder="Ex.: 60 min">
+            </label>
 
-        <select name="status">
-            <option value="">Todos os status</option>
-            <option value="disponivel" <?= ($_GET['status'] ?? '') === 'disponivel' ? 'selected' : '' ?>>Disponível</option>
-            <option value="alugado" <?= ($_GET['status'] ?? '') === 'alugado' ? 'selected' : '' ?>>Em uso</option>
-        </select>
+            <label>
+                Status
+                <select name="status">
+                    <option value="">Todos</option>
+                    <option value="disponivel" <?= $status === 'disponivel' ? 'selected' : '' ?>>Disponível</option>
+                    <option value="alugado" <?= $status === 'alugado' ? 'selected' : '' ?>>Alugado</option>
+                </select>
+            </label>
 
-        <button type="submit">Filtrar</button>
-        <a href="index.php?rota=jogos">Limpar</a>
-    </form>
-
-    <hr>
-
-    <?php if (empty($jogos)): ?>
-        <p>Nenhum jogo encontrado com esses filtros.</p>
-    <?php else: ?>
-        <?php foreach ($jogos as $jogo): ?>
-            <div>
-                <h3><?= htmlspecialchars($jogo->nomeDoJogo) ?> (<?= htmlspecialchars($jogo->categoria) ?>)</h3>
-                <p><?= htmlspecialchars($jogo->descricao ?? '') ?></p>
-                <p>
-                    <strong>Jogadores:</strong> <?= htmlspecialchars($jogo->qtdJogadores) ?> |
-                    <strong>Duração:</strong> <?= htmlspecialchars($jogo->duracaoJogo) ?>
-                </p>
-                <strong>Status: <?= $jogo->status === 'disponivel' ? 'Disponível' : 'Em uso' ?></strong>
+            <div class="toca-acoes">
+                <button type="submit">Buscar</button>
+                <a href="?rota=jogos">Limpar</a>
             </div>
-            <hr>
-        <?php endforeach; ?>
-    <?php endif; ?>
+        </form>
+
+        <?php if (empty($jogos)): ?>
+            <p class="toca-vazio">Nenhum jogo encontrado.</p>
+        <?php else: ?>
+            <div class="toca-grid">
+                <?php foreach ($jogos as $jogo):
+                    $img = !empty($jogo->imagem) ? 'public/img/' . rawurlencode(basename($jogo->imagem)) : '';
+                ?>
+                    <article class="toca-card">
+                        <?php if ($img !== ''): ?>
+                            <img src="<?= e($img) ?>" alt="<?= e($jogo->nomeDoJogo) ?>">
+                        <?php else: ?>
+                            <div class="toca-sem-imagem">Sem imagem</div>
+                        <?php endif; ?>
+
+                        <span class="toca-status"><?= e($jogo->status) ?></span>
+                        <h2><?= e($jogo->nomeDoJogo) ?></h2>
+                        <p><strong>Categoria:</strong> <?= e($jogo->categoria) ?></p>
+                        <p><strong>Jogadores:</strong> <?= e($jogo->qtdJogadores) ?></p>
+                        <p><strong>Duração:</strong> <?= e($jogo->duracaoJogo) ?></p>
+                        <p><?= e($jogo->descricao) ?></p>
+                    </article>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+    </main>
 </body>
 </html>
