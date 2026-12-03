@@ -1,5 +1,5 @@
 <?php
-    class jogo{
+    class Jogo{
         public function __construct(
             public ?int $id = null,
             public string $nomeDoJogo = '',
@@ -16,5 +16,3 @@
     }
 
 
-
-?>
