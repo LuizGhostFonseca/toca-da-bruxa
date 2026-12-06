@@ -7,7 +7,7 @@
             public string $descricao = '',
             public string $qtdJogadores = '',
             public string $duracaoJogo = '',
-            public string $imagem = '',
+            public ?string $imagem = null,
             public string $status = '',
             public bool $ativo = true
             )

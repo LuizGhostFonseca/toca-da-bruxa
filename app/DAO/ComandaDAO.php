@@ -10,20 +10,22 @@
         }
 
         public function listarPorMesa(int $mesaId, string $status = 'aberta'): array{
-            $buscaSql = "SELECT id, nome_cliente, senha_temporaria, mesa_id, status, data_abertura, data_fechamento FROM mesas ORDER BY numero ASC";
-            $params= [];
+            $buscaSql = "SELECT id, nome_cliente, senha_temporaria, mesa_id, status, data_abertura, data_fechamento FROM comandas  WHERE mesa_id = :mesaId";
+            
+            $params[":mesaId"] = $mesaId;
+        
+            if (!empty($status)){
+                $buscaSql .= " AND status = :status";
+
+                $params[":status"] = $status;
+            }
+            $buscaSql .= " ORDER BY data_abertura ASC";
+
             $stmt = $this->pdo->prepare($buscaSql);
             $stmt->execute();
-
-            if (!empty($mesaId)){
-                $buscaSql .= " AND LOWER(mesa_id) LIKE LOWER(:mesaId)";
-
-                $params[":mesaId"] = "%$mesaId%";
-            }
-            
-            $comandas =[];
+            $comandas =[$params];
             while($colunaTab = $stmt->fetch()) {
-                $mesas[] = new Comanda(
+                $comandas[] = new Comanda(
                 id: $colunaTab['id'],
                 nomeDoCliente: $colunaTab['nome_cliente'],
                 senhaTemp: $colunaTab['senha_temporaria'],
@@ -37,33 +39,29 @@
             return $comandas;
         }
 
-        public function cadastrarComanda(Comanda $comanda): bool{
-            $sql = 'INSERT INTO comandas 
-            (nome_cliente, senha_temporaria, mesa_id, status, data_abertura, data_fechamento) 
-            VALUES (:nome_cliente, :senha_temporaria, :mesa_id, :status, :data_abertura, :data_fechamento)';
+        public function abrirComanda(Comanda $comanda): bool {
+            $sql = 'INSERT INTO comandas (nome_cliente, senha_temporaria, mesa_id, status) 
+                    VALUES (:nome_cliente, :senha_temporaria, :mesa_id, :status)';
             $stmt = $this->pdo->prepare($sql);
             return $stmt->execute([
-                ':nome_cliente' => $comanda->nomeDoCliente,
+                ':nome_cliente'  => $comanda->nomeDoCliente,
                 ':senha_temporaria' => $comanda->senhaTemp,
-                ':mesa_id' => $comanda->mesaId,
-                ':status' => $comanda->status,
-                ':data_abertura' => $comanda->dataAbertura,
-                ':data_fechamento' => $comanda->dataFechamento,
-
-            ]);
-
-
-        }
-
-        // EM TRABALHO
-        public function atualizarNumeroMesa(Mesa $mesa): bool {
-            $sql = 'UPDATE mesas 
-            SET numero = :numero
-            WHERE id = :id';
-            $stmt = $this->pdo->prepare($sql);
-            return $stmt->execute([
-                ':id' => $mesa->id,
-                ':numero' => $mesa->numeroDaMesa
+                ':mesa_id'       => $comanda->mesaId,
+                ':status'        => 'aberta'
             ]);
         }
+
+        public function fecharComanda(int $comandaId): bool {
+       
+
+            $sqlComandas = "UPDATE comandas 
+                            SET status = 'fechada', data_fechamento = CURRENT_TIMESTAMP 
+                            WHERE id = :comandaId AND status = 'aberta'";
+            $stmtComandas = $this->pdo->prepare($sqlComandas);
+                
+
+            return $stmtComandas->execute([':comandaId' => $comandaId]);
+            
+        }
+   
     }

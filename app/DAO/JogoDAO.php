@@ -1,6 +1,7 @@
 <?php
     require_once __DIR__ . '/../Models/Jogo.php';
     require_once __DIR__ . '/../Config/Conexao.php';
+    require_once __DIR__ . '/../Config/Helper.php';
 
 
     class JogoDAO {
@@ -11,47 +12,30 @@
         }
 
         public function listarJogos(string $nomeDoJogo = '', string $categoria = '', 
-        string $qtdJogadores = '', string $duracaoJogo = '', string $status = 'disponivel'){
+            string $qtdJogadores = '', string $duracaoJogo = '', string $status = ''){
             $buscaSql = "SELECT * FROM jogos WHERE ativo = TRUE";
-            $params = [];
-            if (!empty($nomeDoJogo)){
-                $buscaSql .= " AND LOWER(nome) LIKE LOWER(:nomeDoJogo)";
-
-                $params[":nomeDoJogo"] = "%$nomeDoJogo%";
-            }
-            if(!empty($categoria)){
-                $buscaSql .= " AND LOWER(categoria) LIKE LOWER(:categoria)";
-                $params[":categoria"] = "%$categoria%";
-            }
-            if(!empty($qtdJogadores)){
-                $buscaSql .= " AND LOWER(jogadores) LIKE LOWER(:qtdJogadores)";
-                $params[":qtdJogadores"] = "%$qtdJogadores%";
-            }
-            if(!empty($duracaoJogo)){
-                $buscaSql .= " AND LOWER(duracao) LIKE LOWER(:duracaoJogo)";
-                $params[":duracaoJogo"] = "%$duracaoJogo%";
-            }
-            if(!empty($status)){
-                $buscaSql .= " AND LOWER(status) LIKE LOWER(:status)";
-                $params[":status"] = "%$status%";
-            }
-            $buscaSql .= " ORDER BY nome ASC";
-            $stmt = $this->pdo->prepare($buscaSql);
-            $stmt->execute($params);
             
-            $jogos =[];
-            while($colunaTab = $stmt->fetch()) {
-                $jogos[] = new Jogo(
-                id: $colunaTab['id'],
-                nomeDoJogo: $colunaTab['nome'],
-                categoria: $colunaTab['categoria'],
-                descricao: $colunaTab['descricao'],
-                qtdJogadores: $colunaTab['jogadores'],
-                duracaoJogo: $colunaTab['duracao'],
-                imagem: $colunaTab['imagem'],
-                status: $colunaTab['status']
-                );
-            }
+            $buscaPronta = Helper::prepararBuscaJogos($buscaSql, $nomeDoJogo, $categoria, $qtdJogadores, $duracaoJogo, $status);
+            
+            
+            $stmt = $this->pdo->prepare($buscaPronta['busca_sql']);
+            $stmt->execute($buscaPronta['params']);
+            
+            $jogos = Helper::listaJogos($stmt);
+            
+            return $jogos;
+        }
+
+        public function listarInativos(string $nomeDoJogo = '', string $categoria = '', 
+            string $qtdJogadores = '', string $duracaoJogo = '', string $status = ''){
+            $buscaSql = "SELECT * FROM jogos WHERE ativo = FALSE";
+
+            $buscaPronta = Helper::prepararBuscaJogos($buscaSql, $nomeDoJogo, $categoria, $qtdJogadores, $duracaoJogo, $status);
+            
+            $stmt = $this->pdo->prepare($buscaPronta['busca_sql']);
+            $stmt->execute($buscaPronta['params']);
+            
+           $jogos = Helper::listaJogos($stmt);
 
             return $jogos;
         }
@@ -128,6 +112,20 @@
 
             
         }
+
+        public function ativarJogo(int $id) : bool{
+            $sql = 'UPDATE jogos 
+            SET ativo = TRUE
+            WHERE id = :id';
+            $stmt = $this->pdo->prepare($sql);
+            
+            
+            return $stmt->execute([':id' => $id]);
+
+            
+        }
+
+        
 
 
     }

@@ -22,7 +22,7 @@ CREATE TABLE jogos (
     ativo BOOLEAN NOT NULL DEFAULT TRUE
 );
 
-CREATE TABLE cardapio (
+CREATE TABLE produtos (
     id SERIAL PRIMARY KEY,
     nome VARCHAR(100) NOT NULL,
     categoria VARCHAR(30) NOT NULL,
@@ -42,17 +42,17 @@ CREATE TABLE mesas (
 CREATE TABLE comandas (
     id SERIAL PRIMARY KEY,
     nome_cliente VARCHAR(100) NOT NULL,
-    senha_simples VARCHAR(255) NOT NULL,
+    senha_temporaria VARCHAR(255) NOT NULL,
     mesa_id INT NOT NULL REFERENCES mesas(id),
     status VARCHAR(20) NOT NULL DEFAULT 'aberta',
     data_abertura TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     data_fechamento TIMESTAMP
 );
 
-CREATE TABLE pedidos_comida (
+CREATE TABLE pedidos (
     id SERIAL PRIMARY KEY,
     comanda_id INT NOT NULL REFERENCES comandas(id),
-    item_cardapio_id INT NOT NULL REFERENCES cardapio(id),
+    produto_id INT NOT NULL REFERENCES produtos(id),
     quantidade INT NOT NULL DEFAULT 1 CHECK (quantidade > 0),
     preco_unitario NUMERIC(10, 2) NOT NULL CHECK (preco_unitario >= 0),
     observacao TEXT,
@@ -60,13 +60,14 @@ CREATE TABLE pedidos_comida (
     data_pedido TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE alugueis_jogos (
+/*CREATE TABLE alugueis_jogos (
     id SERIAL PRIMARY KEY,
     mesa_id INT NOT NULL REFERENCES mesas(id),
     jogo_id INT NOT NULL REFERENCES jogos(id),
     data_inicio TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     data_fim TIMESTAMP
 );
+*/
 
 -- ==========================================
 -- DADOS FICTÍCIOS PARA TESTE
@@ -88,7 +89,7 @@ INSERT INTO jogos (nome, categoria, descricao, jogadores, duracao, imagem, statu
 ('War (Edição Antiga)', 'Estratégia', 'Jogo inativo apenas para testar o filtro de registros ativos.', '3 a 6 jogadores', '120 min', NULL, 'disponivel', FALSE);
 
 -- 3. Cardápio
-INSERT INTO cardapio (nome, categoria, descricao, preco, imagem, ativo) VALUES
+INSERT INTO produtos (nome, categoria, descricao, preco, imagem, ativo) VALUES
 ('Caldeirão de Batatas Rústicas', 'Porções', 'Batatas crocantes com alecrim, páprica defumada e molho cheddar da casa.', 32.90, 'batatas.jpg', TRUE),
 ('Hambúrguer do Feiticeiro', 'Lanches', 'Pão brioche, blend 180g, queijo brie empanado, geleia de pimenta e bacon.', 38.50, 'burger.jpg', TRUE),
 ('Poção de Mana (Soda Italiana)', 'Bebidas', 'Xarope artesanal de curaçau blue, limão siciliano e água com gás.', 16.00, 'pocao_mana.jpg', TRUE),
@@ -104,13 +105,13 @@ INSERT INTO mesas (numero, pin_atual, status) VALUES
 (5, NULL, 'livre');
 
 -- 5. Comandas (Senha rápida: 1234)
-INSERT INTO comandas (nome_cliente, senha_simples, mesa_id, status) VALUES
+INSERT INTO comandas (nome_cliente, senha_temporaria, mesa_id, status) VALUES
 ('Eduarda', '$2y$10$8K1p/a0dL1LXMIgoEDFrwOfMQ16.E1.aG2R.Z6y8X7w9V0u1T2s3', 2, 'aberta'),
 ('Rafael', '$2y$10$8K1p/a0dL1LXMIgoEDFrwOfMQ16.E1.aG2R.Z6y8X7w9V0u1T2s3', 2, 'aberta'),
 ('Mariana', '$2y$10$8K1p/a0dL1LXMIgoEDFrwOfMQ16.E1.aG2R.Z6y8X7w9V0u1T2s3', 4, 'aberta');
 
 -- 6. Pedidos de Comida
-INSERT INTO pedidos_comida (comanda_id, item_cardapio_id, quantidade, preco_unitario, observacao, status) VALUES
+INSERT INTO pedidos (comanda_id, produto_id, quantidade, preco_unitario, observacao, status) VALUES
 (1, 2, 1, 38.50, 'Ponto da carne ao ponto para bem', 'entregue'),
 (1, 3, 1, 16.00, 'Com bastante gelo', 'entregue'),
 (2, 1, 1, 32.90, 'Molho à parte', 'pendente'),
@@ -118,6 +119,6 @@ INSERT INTO pedidos_comida (comanda_id, item_cardapio_id, quantidade, preco_unit
 (3, 5, 1, 22.00, NULL, 'pendente');
 
 -- 7. Aluguéis de Jogos Ativos
-INSERT INTO alugueis_jogos (mesa_id, jogo_id, data_fim) VALUES
+/*INSERT INTO alugueis_jogos (mesa_id, jogo_id, data_fim) VALUES
 (2, 2, NULL),
-(4, 5, NULL);
+(4, 5, NULL);*/

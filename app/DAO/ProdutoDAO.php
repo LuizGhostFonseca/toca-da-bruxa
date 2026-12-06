@@ -3,7 +3,7 @@
     require_once __DIR__ . '/../Config/Conexao.php';
 
 
-    class CardapioDAO {
+    class ProdutoDAO {
         private PDO $pdo;
         public function __construct()
         {
@@ -11,8 +11,42 @@
         }
 
         public function listarCardapio(string $nomeDoProduto = '', string $categoria = ''){
-            $buscaSql = "SELECT * FROM cardapio WHERE ativo = TRUE";
+            $buscaSql = "SELECT * FROM produtos WHERE ativo = TRUE";
             $params = [];
+            // melhorar helper para poder buscar e mapear produtos tbm
+            if (!empty($nomeDoProduto)){
+                $buscaSql .= " AND LOWER(nome) LIKE LOWER(:nomeDoProduto)";
+
+                $params[":nomeDoProduto"] = "%$nomeDoProduto%";
+            }
+            if(!empty($categoria)){
+                $buscaSql .= " AND LOWER(categoria) LIKE LOWER(:categoria)";
+                $params[":categoria"] = "%$categoria%";
+            }
+            
+            $buscaSql .= " ORDER BY nome ASC";
+            $stmt = $this->pdo->prepare($buscaSql);
+            $stmt->execute($params);
+            
+            $produtos =[];
+            while($colunaTab = $stmt->fetch()) {
+                $produtos[] = new Produto(
+                id: $colunaTab['id'],
+                nomeDoProduto: $colunaTab['nome'],
+                categoria: $colunaTab['categoria'],
+                descricao: $colunaTab['descricao'],
+                preco: $colunaTab['preco'],
+                imagem: $colunaTab['imagem'] ?? '',
+                );
+            }
+
+            return $produtos;
+        }
+        
+        public function listarInativos(string $nomeDoProduto = '', string $categoria = ''){
+            $buscaSql = "SELECT * FROM produtos WHERE ativo = FALSE";
+            $params = [];
+
             if (!empty($nomeDoProduto)){
                 $buscaSql .= " AND LOWER(nome) LIKE LOWER(:nomeDoProduto)";
 
@@ -42,8 +76,9 @@
             return $produtos;
         }
 
+
         public function cadastrarProduto(Produto $produto): bool{
-            $sql = 'INSERT INTO cardapio 
+            $sql = 'INSERT INTO produtos 
             (nome, categoria, descricao, preco, imagem, ativo ) 
             VALUES (:nome, :categoria,:descricao, :preco ,:imagem, :ativo)';
             $stmt = $this->pdo->prepare($sql);
@@ -60,7 +95,7 @@
         }
 
         public function atualizarProduto(Produto $produto): bool {
-            $sql = 'UPDATE cardapio
+            $sql = 'UPDATE produtos
             SET nome = :nome, categoria = :categoria, descricao = :descricao, preco = :preco,imagem = :imagem
             WHERE id = :id';
             $stmt = $this->pdo->prepare($sql);
@@ -75,7 +110,7 @@
         }
 
         public function buscarPorId(int $id) : ?Produto {
-            $buscaSql = "SELECT * FROM cardapio WHERE id = :id";
+            $buscaSql = "SELECT * FROM produtos WHERE id = :id";
             $stmt = $this->pdo->prepare($buscaSql);
             $stmt->execute([':id' => $id]);
 
@@ -97,8 +132,19 @@
         }
 
         public function inativarProduto(int $id) : bool{
-            $sql = 'UPDATE cardapio 
+            $sql = 'UPDATE produtos 
             SET ativo = FALSE
+            WHERE id = :id';
+            $stmt = $this->pdo->prepare($sql);
+            
+            
+            return $stmt->execute([':id' => $id]);
+   
+        }
+        
+        public function ativarProduto(int $id) : bool{
+            $sql = 'UPDATE produtos 
+            SET ativo = TRUE
             WHERE id = :id';
             $stmt = $this->pdo->prepare($sql);
             

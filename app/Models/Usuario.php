@@ -5,7 +5,7 @@
             public string $nomeDoUsuario = '',
             public string $email = '',
             public string $senha_hash = '',
-            public string $cargo = ''
+            public string $cargo = 'garçom'
             )
         {}
   

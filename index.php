@@ -9,7 +9,7 @@ $rota = $_GET['rota'] ?? 'jogos';
 switch ($rota) {
     case 'jogos':
         require_once __DIR__ . '/app/Controllers/JogoController.php';
-        (new JogoController())->index();
+        (new JogoController())->listar();
         break;
 
     // Futuras rotas entrarão aqui (ex: cardapio, login, mesas, comandas)

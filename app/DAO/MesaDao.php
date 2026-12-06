@@ -21,7 +21,7 @@
                 $mesas[] = new Mesa(
                 id: $colunaTab['id'],
                 numeroDaMesa: $colunaTab['numero'],
-                pin_atual: $colunaTab['pin_atual'],
+                pinAtual: $colunaTab['pin_atual'],
                 status: $colunaTab['status']
                 );
             }
@@ -29,6 +29,7 @@
             return $mesas;
         }
 
+        //Não podem cadastrar mesas por enquanto, aqui pro futuro
         public function cadastrarMesa(Mesa $mesa): bool{
             $sql = 'INSERT INTO mesas 
             (numero, pin_atual, status) 
@@ -36,7 +37,7 @@
             $stmt = $this->pdo->prepare($sql);
             return $stmt->execute([
                 ':numero' => $mesa->numeroDaMesa,
-                ':pin_atual' => $mesa->pin_atual,
+                ':pinAtual' => $mesa->pinAtual,
                 ':status' => $mesa->status
             ]);
 
@@ -67,12 +68,13 @@
             return new Mesa(
                 id: $colunaTab['id'],
                 numeroDaMesa: $colunaTab['numero'],
-                pin_atual: $colunaTab['pin_atual'],
+                pinAtual: $colunaTab['pin_atual'],
                 status: $colunaTab['status']
             );
             
         }
 
+        // passar para o helper
         public function gerarPin() : string {
             $tamanhoPin = 6;
             $numeroMax = ((10 ** $tamanhoPin) - 1);
@@ -118,6 +120,23 @@
             $this->pdo->rollBack();
             return false;
         }
+    }
+
+    public function buscarPorNumero(int $numero) : ?Mesa {
+          $buscaSql = "SELECT * FROM mesas WHERE numero = :numero";
+            $stmt = $this->pdo->prepare($buscaSql);
+            $stmt->execute([':numero' => $numero]);
+
+            $colunaTab = $stmt->fetch();
+
+            if (!$colunaTab){
+                return null;
+            }
+            return new Mesa(
+                id: $colunaTab['id'],
+                pinAtual: $colunaTab['pin_atual']
+            );
+        
     }
 
 
