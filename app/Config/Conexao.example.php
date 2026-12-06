@@ -8,7 +8,7 @@ class Conexao {
             
             $dsn = "pgsql:host=localhost;port=5432;dbname=toca_da_bruxa";
             $usuario = "postgres";
-            $senha = "123admin";
+            $senha = "sua_senha_aqui;
 
    
 

@@ -1,0 +1,3 @@
+app/Config/Conexao.php
+public/img/*
+!public/img/.gitkeep
