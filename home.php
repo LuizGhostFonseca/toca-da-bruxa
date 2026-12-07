@@ -4,23 +4,28 @@ function e($valor): string {
 }
 
 $mesas = is_array($mesas ?? null) ? $mesas : [
-    ['id' => 1, 'nome' => 'Mesa 01', 'lugares' => 4, 'comandas_abertas' => 1],
-    ['id' => 2, 'nome' => 'Mesa 02', 'lugares' => 4, 'comandas_abertas' => 0],
-    ['id' => 3, 'nome' => 'Mesa 03', 'lugares' => 6, 'comandas_abertas' => 0],
-    ['id' => 4, 'nome' => 'Mesa 04', 'lugares' => 2, 'comandas_abertas' => 0],
+    ['id' => 1, 'numero' => 1, 'status' => 'livre', 'comandas_abertas' => 0],
+    ['id' => 2, 'numero' => 2, 'status' => 'ocupada', 'comandas_abertas' => 2],
+    ['id' => 3, 'numero' => 3, 'status' => 'livre', 'comandas_abertas' => 0],
+    ['id' => 4, 'numero' => 4, 'status' => 'ocupada', 'comandas_abertas' => 1],
+    ['id' => 5, 'numero' => 5, 'status' => 'livre', 'comandas_abertas' => 0],
 ];
 
 $mesaAtual = is_array($mesaAtual ?? null) ? $mesaAtual : $mesas[0];
 $comandas = is_array($comandas ?? null) ? $comandas : [];
 $comandaLogada = is_array($comandaLogada ?? null) ? $comandaLogada : null;
 $pedidos = is_array($pedidos ?? null) ? $pedidos : [];
+
 $itensCardapio = is_array($itensCardapio ?? null) ? $itensCardapio : [
-    ['id' => 1, 'nome' => 'Porção de Batata Rústica', 'preco' => 28.00],
-    ['id' => 2, 'nome' => 'Poção da Casa (Drink)', 'preco' => 24.00],
-    ['id' => 3, 'nome' => 'Hambúrguer da Toca', 'preco' => 36.00],
-    ['id' => 4, 'nome' => 'Refrigerante Lata', 'preco' => 7.00],
+    ['id' => 1, 'nome' => 'Caldeirão de Batatas Rústicas', 'preco' => 32.90],
+    ['id' => 2, 'nome' => 'Hambúrguer do Feiticeiro', 'preco' => 38.50],
+    ['id' => 3, 'nome' => 'Poção de Mana (Soda Italiana)', 'preco' => 16.00],
+    ['id' => 4, 'nome' => 'Poção de Vida (Frutas Vermelhas)', 'preco' => 16.00],
+    ['id' => 5, 'nome' => 'Brownie da Floresta Negra', 'preco' => 22.00],
 ];
+
 $mensagem = (string) ($mensagem ?? '');
+$labelMesaAtual = 'Mesa ' . str_pad((string) ($mesaAtual['numero'] ?? $mesaAtual['id']), 2, '0', STR_PAD_LEFT);
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -28,7 +33,7 @@ $mensagem = (string) ($mensagem ?? '');
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>A Toca da Bruxa – Home & Mesas</title>
-    <link rel="stylesheet" href="public/css/home.css">
+    <link rel="stylesheet" href="public/css/toca.css">
 </head>
 <body>
     <header class="toca-header">
@@ -49,31 +54,29 @@ $mensagem = (string) ($mensagem ?? '');
             <p class="msg-aviso"><?= e($mensagem) ?></p>
         <?php endif; ?>
 
-        <!-- Visão geral das mesas -->
         <section class="bloco-secao">
             <div class="secao-topo">
                 <h2>Mesas</h2>
-                <span class="pill-destaque"><?= e($mesaAtual['nome']) ?> selecionada</span>
+                <span class="pill-destaque"><?= e($labelMesaAtual) ?> selecionada</span>
             </div>
 
             <div class="grid-mesas">
                 <?php foreach ($mesas as $mesa):
                     $ativa = ((int) $mesa['id'] === (int) $mesaAtual['id']);
+                    $tituloMesa = 'Mesa ' . str_pad((string) ($mesa['numero'] ?? $mesa['id']), 2, '0', STR_PAD_LEFT);
                 ?>
                     <a href="?rota=home&mesa=<?= (int) $mesa['id'] ?>" class="card-mesa<?= $ativa ? ' ativa' : '' ?>">
-                        <strong><?= e($mesa['nome']) ?></strong>
-                        <span><?= (int) $mesa['lugares'] ?> lugares</span>
-                        <small><?= (int) $mesa['comandas_abertas'] ?> comanda(s)</small>
+                        <strong><?= e($tituloMesa) ?></strong>
+                        <span>Status: <?= e($mesa['status'] ?? 'livre') ?></span>
+                        <small><?= (int) ($mesa['comandas_abertas'] ?? 0) ?> comanda(s) aberta(s)</small>
                     </a>
                 <?php endforeach; ?>
             </div>
         </section>
 
-        <!-- Área interna da mesa selecionada -->
         <section class="grid-interna">
-            <!-- Coluna 1: Abrir comanda e listar comandas da mesa -->
             <div class="bloco-secao">
-                <h2><?= e($mesaAtual['nome']) ?></h2>
+                <h2><?= e($labelMesaAtual) ?></h2>
                 <p class="texto-suave">Abra uma comanda ou escolha uma comanda para logar.</p>
 
                 <form class="form-card" method="POST" action="?rota=comanda_abrir">
@@ -81,13 +84,13 @@ $mensagem = (string) ($mensagem ?? '');
                     <input type="hidden" name="mesa_id" value="<?= (int) $mesaAtual['id'] ?>">
 
                     <label>
-                        Nome ou apelido do cliente
-                        <input type="text" name="cliente" required placeholder="Ex.: Morgana">
+                        Nome do cliente
+                        <input type="text" name="nome_cliente" required placeholder="Ex.: Eduarda">
                     </label>
 
                     <label>
-                        PIN / Código (opcional)
-                        <input type="text" name="pin" placeholder="Ex.: 1234">
+                        PIN / Senha rápida (opcional)
+                        <input type="text" name="senha_temporaria" placeholder="Ex.: 1234">
                     </label>
 
                     <button type="submit" class="btn-roxo">Abrir Comanda</button>
@@ -102,10 +105,11 @@ $mensagem = (string) ($mensagem ?? '');
                         <div class="lista-comandas">
                             <?php foreach ($comandas as $comanda):
                                 $selecionada = ($comandaLogada && (int) $comandaLogada['id'] === (int) $comanda['id']);
+                                $nomeCliente = $comanda['nome_cliente'] ?? $comanda['cliente'] ?? '';
                             ?>
                                 <div class="item-comanda<?= $selecionada ? ' selecionada' : '' ?>">
                                     <div>
-                                        <strong>Comanda #<?= (int) $comanda['id'] ?> — <?= e($comanda['cliente']) ?></strong>
+                                        <strong>Comanda #<?= (int) $comanda['id'] ?> — <?= e($nomeCliente) ?></strong>
                                         <span><?= e($comanda['status'] ?? 'aberta') ?></span>
                                     </div>
                                     <a href="?rota=home&mesa=<?= (int) $mesaAtual['id'] ?>&comanda=<?= (int) $comanda['id'] ?>" class="btn-pequeno">
@@ -118,7 +122,6 @@ $mensagem = (string) ($mensagem ?? '');
                 </div>
             </div>
 
-            <!-- Coluna 2: Login na comanda e pedidos individuais -->
             <div class="bloco-secao">
                 <h2>Comanda & Pedidos Individuais</h2>
 
@@ -128,17 +131,17 @@ $mensagem = (string) ($mensagem ?? '');
 
                     <label>
                         Número da comanda
-                        <input type="number" name="comanda_id" value="<?= e($_GET['comanda'] ?? ($comandaLogada['id'] ?? '')) ?>" required placeholder="Ex.: 101">
+                        <input type="number" name="comanda_id" value="<?= e($_GET['comanda'] ?? ($comandaLogada['id'] ?? '')) ?>" required placeholder="Ex.: 1">
                     </label>
 
                     <label>
                         Nome do cliente
-                        <input type="text" name="cliente" required placeholder="Nome na comanda">
+                        <input type="text" name="nome_cliente" required placeholder="Nome na comanda">
                     </label>
 
                     <label>
-                        PIN / Código (se houver)
-                        <input type="text" name="pin" placeholder="Opcional">
+                        PIN / Senha rápida (se houver)
+                        <input type="text" name="senha_temporaria" placeholder="Opcional">
                     </label>
 
                     <div class="acoes-linha">
@@ -150,15 +153,18 @@ $mensagem = (string) ($mensagem ?? '');
                 <?php
                     $total = 0.0;
                     foreach ($pedidos as $p) {
-                        $total += ((float) $p['preco']) * ((int) $p['qtd']);
+                        $precoUnit = (float) ($p['preco_unitario'] ?? $p['preco'] ?? 0);
+                        $qtdItem = (int) ($p['quantidade'] ?? $p['qtd'] ?? 1);
+                        $total += $precoUnit * $qtdItem;
                     }
+                    $nomeComandaLogada = $comandaLogada['nome_cliente'] ?? $comandaLogada['cliente'] ?? '';
                 ?>
 
                 <div class="pedidos-box<?= !$comandaLogada ? ' bloqueado' : '' ?>">
                     <div class="pedidos-cabecalho">
                         <div>
                             <?php if ($comandaLogada): ?>
-                                <h3>Comanda #<?= (int) $comandaLogada['id'] ?> — <?= e($comandaLogada['cliente']) ?></h3>
+                                <h3>Comanda #<?= (int) $comandaLogada['id'] ?> — <?= e($nomeComandaLogada) ?></h3>
                                 <span class="texto-suave">Logado • Pedidos individuais</span>
                             <?php else: ?>
                                 <h3>Nenhuma comanda logada</h3>
@@ -173,8 +179,8 @@ $mensagem = (string) ($mensagem ?? '');
                         <input type="hidden" name="comanda_id" value="<?= (int) ($comandaLogada['id'] ?? 0) ?>">
 
                         <label>
-                            Item do pedido
-                            <select name="item_id" <?= !$comandaLogada ? 'disabled' : '' ?>>
+                            Item do cardápio
+                            <select name="produto_id" <?= !$comandaLogada ? 'disabled' : '' ?>>
                                 <?php foreach ($itensCardapio as $item): ?>
                                     <option value="<?= (int) $item['id'] ?>">
                                         <?= e($item['nome']) ?> – R$ <?= number_format((float) $item['preco'], 2, ',', '.') ?>
@@ -185,7 +191,7 @@ $mensagem = (string) ($mensagem ?? '');
 
                         <label>
                             Qtd
-                            <input type="number" name="qtd" min="1" max="20" value="1" <?= !$comandaLogada ? 'disabled' : '' ?>>
+                            <input type="number" name="quantidade" min="1" max="20" value="1" <?= !$comandaLogada ? 'disabled' : '' ?>>
                         </label>
 
                         <button type="submit" class="btn-dourado" <?= !$comandaLogada ? 'disabled' : '' ?>>Pedir</button>
@@ -196,10 +202,13 @@ $mensagem = (string) ($mensagem ?? '');
                     <?php else: ?>
                         <ul class="lista-pedidos">
                             <?php foreach ($pedidos as $p):
-                                $subtotal = ((float) $p['preco']) * ((int) $p['qtd']);
+                                $precoUnit = (float) ($p['preco_unitario'] ?? $p['preco'] ?? 0);
+                                $qtdItem = (int) ($p['quantidade'] ?? $p['qtd'] ?? 1);
+                                $subtotal = $precoUnit * $qtdItem;
+                                $nomeItem = $p['nome'] ?? $p['produto_nome'] ?? 'Item';
                             ?>
                                 <li>
-                                    <span><strong><?= (int) $p['qtd'] ?>x</strong> <?= e($p['nome']) ?></span>
+                                    <span><strong><?= $qtdItem ?>x</strong> <?= e($nomeItem) ?></span>
                                     <span>R$ <?= number_format($subtotal, 2, ',', '.') ?></span>
                                 </li>
                             <?php endforeach; ?>
