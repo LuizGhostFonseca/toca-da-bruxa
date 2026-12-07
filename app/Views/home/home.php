@@ -3,11 +3,11 @@ function e($valor): string {
     return htmlspecialchars((string) ($valor ?? ''), ENT_QUOTES, 'UTF-8');
 }
 
-$mesas = is_array($mesas ?? null) ? $mesas : [];
-$mesaAtual = is_array($mesaAtual ?? null) ? $mesaAtual : ($mesas[0] ?? ['id' => 0, 'numero' => 0, 'status' => 'livre']);
-$comandas = is_array($comandas ?? null) ? $comandas : [];
-$pedidos = is_array($pedidos ?? null) ? $pedidos : [];
-$itensCardapio = is_array($itensCardapio ?? null) ? $itensCardapio : [];
+$mesas         = (isset($mesas) && is_array($mesas)) ? $mesas : [];
+$mesaAtual     = (isset($mesaAtual) && is_array($mesaAtual)) ? $mesaAtual : ($mesas[0] ?? ['id' => 0, 'numero' => 0, 'status' => 'livre']);
+$comandas      = (isset($comandas) && is_array($comandas)) ? $comandas : [];
+$pedidos       = (isset($pedidos) && is_array($pedidos)) ? $pedidos : [];
+$itensCardapio = (isset($itensCardapio) && is_array($itensCardapio)) ? $itensCardapio : [];
 
 $comandaIdLogada = (int) ($_SESSION['comanda_id'] ?? 0);
 $clienteLogadoNome = (string) ($_SESSION['cliente_nome'] ?? '');

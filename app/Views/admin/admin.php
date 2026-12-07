@@ -3,8 +3,8 @@ function e($valor): string {
     return htmlspecialchars((string) ($valor ?? ''), ENT_QUOTES, 'UTF-8');
 }
 
-$mesas = is_array($mesas ?? null) ? $mesas : [];
-$comandas = is_array($comandas ?? null) ? $comandas : [];
+$mesas    = (isset($mesas) && is_array($mesas)) ? $mesas : [];
+$comandas = (isset($comandas) && is_array($comandas)) ? $comandas : [];
 $mesaSelecionadaId = (int) ($_GET['mesa_id'] ?? $_POST['mesa_id'] ?? 0);
 
 $mensagemSucesso = (string) ($_SESSION['sucesso'] ?? '');

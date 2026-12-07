@@ -3,7 +3,7 @@ function e($valor): string {
     return htmlspecialchars((string) ($valor ?? ''), ENT_QUOTES, 'UTF-8');
 }
 
-$pedidos   = is_array($pedidos ?? null) ? $pedidos : [];
+$pedidos = (isset($pedidos) && is_array($pedidos)) ? $pedidos : [];
 $comandaId = (int) ($_GET['comanda_id'] ?? $_POST['comanda_id'] ?? 0);
 
 $mensagemSucesso = (string) ($_SESSION['sucesso'] ?? '');

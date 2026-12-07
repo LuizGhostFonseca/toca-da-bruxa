@@ -3,7 +3,7 @@ function e($valor): string {
     return htmlspecialchars((string) ($valor ?? ''), ENT_QUOTES, 'UTF-8');
 }
 
-$produtos = is_array($produtos ?? null) ? $produtos : [];
+$produtos = (isset($produtos) && is_array($produtos)) ? $produtos : [];
 
 $nomeDoProduto = trim((string) ($_GET['nomeDoProduto'] ?? ''));
 $categoria     = trim((string) ($_GET['categoria'] ?? ''));

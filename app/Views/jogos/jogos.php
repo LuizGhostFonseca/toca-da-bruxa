@@ -3,7 +3,7 @@ function e($valor): string {
     return htmlspecialchars((string) ($valor ?? ''), ENT_QUOTES, 'UTF-8');
 }
 
-$jogos = is_array($jogos ?? null) ? $jogos : [];
+$jogos = (isset($jogos) && is_array($jogos)) ? $jogos : [];
 
 $nomeDoJogo   = trim((string) ($_GET['nomeDoJogo'] ?? ''));
 $categoria    = trim((string) ($_GET['categoria'] ?? ''));
@@ -198,7 +198,7 @@ unset($_SESSION['sucesso'], $_SESSION['erro']);
                         <?php if ($ehAdmin): ?>
                             <div class="acoes-linha" style="margin-top: 0.75rem;">
                                 <a href="index.php?rota=<?= e($rotaAtual) ?>&editar=<?= (int) $jogo->id ?>#form-jogo" class="btn-pequeno">Editar</a>
-                                
+
                                 <?php if ($rotaAtual === 'jogos-inativos'): ?>
                                     <form method="POST" action="index.php?rota=jogos-ativar">
                                         <input type="hidden" name="id" value="<?= (int) $jogo->id ?>">
