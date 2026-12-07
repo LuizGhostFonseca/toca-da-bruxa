@@ -13,7 +13,6 @@ $mesas = is_array($mesas ?? null) ? $mesas : [
 
 $mesaAtual = is_array($mesaAtual ?? null) ? $mesaAtual : $mesas[0];
 $comandas = is_array($comandas ?? null) ? $comandas : [];
-$comandaLogada = is_array($comandaLogada ?? null) ? $comandaLogada : null;
 $pedidos = is_array($pedidos ?? null) ? $pedidos : [];
 
 $itensCardapio = is_array($itensCardapio ?? null) ? $itensCardapio : [
@@ -24,8 +23,16 @@ $itensCardapio = is_array($itensCardapio ?? null) ? $itensCardapio : [
     ['id' => 5, 'nome' => 'Brownie da Floresta Negra', 'preco' => 22.00],
 ];
 
-$mensagem = (string) ($mensagem ?? '');
-$labelMesaAtual = 'Mesa ' . str_pad((string) ($mesaAtual['numero'] ?? $mesaAtual['id']), 2, '0', STR_PAD_LEFT);
+$comandaIdLogada = (int) ($_SESSION['comanda_id'] ?? 0);
+$clienteLogadoNome = (string) ($_SESSION['cliente_nome'] ?? '');
+$comandaSelecionadaId = (int) ($_GET['comanda_id'] ?? $comandaIdLogada);
+
+$mensagemSucesso = (string) ($mensagemSucesso ?? $_SESSION['sucesso'] ?? '');
+$mensagemErro = (string) ($mensagemErro ?? $_SESSION['erro'] ?? '');
+unset($_SESSION['sucesso'], $_SESSION['erro']);
+
+$numeroMesaAtual = (int) ($mesaAtual['numero'] ?? $mesaAtual['id'] ?? 1);
+$labelMesaAtual = 'Mesa ' . str_pad((string) $numeroMesaAtual, 2, '0', STR_PAD_LEFT);
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -43,15 +50,18 @@ $labelMesaAtual = 'Mesa ' . str_pad((string) ($mesaAtual['numero'] ?? $mesaAtual
                 <p>Mesas, Comandas e Pedidos</p>
             </div>
             <nav class="toca-nav">
-                <a href="?rota=jogos">Catálogo de Jogos</a>
-                <a href="?rota=admin_jogos">Admin</a>
+                <a href="index.php?rota=jogos">Catálogo de Jogos</a>
+                <a href="index.php?rota=cardapio">Cardápio</a>
+                <a href="index.php?rota=mesas">Admin / Mesas</a>
             </nav>
         </div>
     </header>
 
     <main class="toca-container">
-        <?php if ($mensagem !== ''): ?>
-            <p class="msg-aviso"><?= e($mensagem) ?></p>
+        <?php if ($mensagemErro !== ''): ?>
+            <p class="msg-aviso"><?= e($mensagemErro) ?></p>
+        <?php elseif ($mensagemSucesso !== ''): ?>
+            <p class="msg-aviso"><?= e($mensagemSucesso) ?></p>
         <?php endif; ?>
 
         <section class="bloco-secao">
@@ -63,12 +73,13 @@ $labelMesaAtual = 'Mesa ' . str_pad((string) ($mesaAtual['numero'] ?? $mesaAtual
             <div class="grid-mesas">
                 <?php foreach ($mesas as $mesa):
                     $ativa = ((int) $mesa['id'] === (int) $mesaAtual['id']);
-                    $tituloMesa = 'Mesa ' . str_pad((string) ($mesa['numero'] ?? $mesa['id']), 2, '0', STR_PAD_LEFT);
+                    $numMesa = (int) ($mesa['numero'] ?? $mesa['id']);
+                    $tituloMesa = 'Mesa ' . str_pad((string) $numMesa, 2, '0', STR_PAD_LEFT);
                 ?>
-                    <a href="?rota=home&mesa=<?= (int) $mesa['id'] ?>" class="card-mesa<?= $ativa ? ' ativa' : '' ?>">
+                    <a href="index.php?rota=home&mesa_id=<?= (int) $mesa['id'] ?>" class="card-mesa<?= $ativa ? ' ativa' : '' ?>">
                         <strong><?= e($tituloMesa) ?></strong>
                         <span>Status: <?= e($mesa['status'] ?? 'livre') ?></span>
-                        <small><?= (int) ($mesa['comandas_abertas'] ?? 0) ?> comanda(s) aberta(s)</small>
+                        <small><?= (int) ($mesa['comandas_abertas'] ?? 0) ?> comanda(s)</small>
                     </a>
                 <?php endforeach; ?>
             </div>
@@ -77,20 +88,20 @@ $labelMesaAtual = 'Mesa ' . str_pad((string) ($mesaAtual['numero'] ?? $mesaAtual
         <section class="grid-interna">
             <div class="bloco-secao">
                 <h2><?= e($labelMesaAtual) ?></h2>
-                <p class="texto-suave">Abra uma comanda ou escolha uma comanda para logar.</p>
+                <p class="texto-suave">Abra uma comanda ou escolha uma comanda aberta para logar.</p>
 
-                <form class="form-card" method="POST" action="?rota=comanda_abrir">
+                <form class="form-card" method="POST" action="index.php?rota=comanda-abrir">
                     <h3>Abrir Nova Comanda</h3>
                     <input type="hidden" name="mesa_id" value="<?= (int) $mesaAtual['id'] ?>">
 
                     <label>
                         Nome do cliente
-                        <input type="text" name="nome_cliente" required placeholder="Ex.: Eduarda">
+                        <input type="text" name="nomeDoCliente" required placeholder="Ex.: Eduarda">
                     </label>
 
                     <label>
-                        PIN / Senha rápida (opcional)
-                        <input type="text" name="senha_temporaria" placeholder="Ex.: 1234">
+                        Senha temporária da comanda
+                        <input type="password" name="senhaTemp" required placeholder="Ex.: 1234">
                     </label>
 
                     <button type="submit" class="btn-roxo">Abrir Comanda</button>
@@ -104,15 +115,16 @@ $labelMesaAtual = 'Mesa ' . str_pad((string) ($mesaAtual['numero'] ?? $mesaAtual
                     <?php else: ?>
                         <div class="lista-comandas">
                             <?php foreach ($comandas as $comanda):
-                                $selecionada = ($comandaLogada && (int) $comandaLogada['id'] === (int) $comanda['id']);
-                                $nomeCliente = $comanda['nome_cliente'] ?? $comanda['cliente'] ?? '';
+                                $cId = (int) ($comanda['id'] ?? 0);
+                                $nomeCli = (string) ($comanda['nome_cliente'] ?? $comanda['nomeDoCliente'] ?? '');
+                                $selecionada = ($comandaSelecionadaId === $cId || $comandaIdLogada === $cId);
                             ?>
                                 <div class="item-comanda<?= $selecionada ? ' selecionada' : '' ?>">
                                     <div>
-                                        <strong>Comanda #<?= (int) $comanda['id'] ?> — <?= e($nomeCliente) ?></strong>
+                                        <strong>Comanda #<?= $cId ?> — <?= e($nomeCli) ?></strong>
                                         <span><?= e($comanda['status'] ?? 'aberta') ?></span>
                                     </div>
-                                    <a href="?rota=home&mesa=<?= (int) $mesaAtual['id'] ?>&comanda=<?= (int) $comanda['id'] ?>" class="btn-pequeno">
+                                    <a href="index.php?rota=home&mesa_id=<?= (int) $mesaAtual['id'] ?>&comanda_id=<?= $cId ?>" class="btn-pequeno">
                                         Selecionar
                                     </a>
                                 </div>
@@ -125,13 +137,17 @@ $labelMesaAtual = 'Mesa ' . str_pad((string) ($mesaAtual['numero'] ?? $mesaAtual
             <div class="bloco-secao">
                 <h2>Comanda & Pedidos Individuais</h2>
 
-                <form class="form-card" method="POST" action="?rota=comanda_login">
+                <form class="form-card" method="POST" action="index.php?rota=comanda-acessar">
                     <h3>Logar na Comanda</h3>
-                    <input type="hidden" name="mesa_id" value="<?= (int) $mesaAtual['id'] ?>">
 
                     <label>
-                        Número da comanda
-                        <input type="number" name="comanda_id" value="<?= e($_GET['comanda'] ?? ($comandaLogada['id'] ?? '')) ?>" required placeholder="Ex.: 1">
+                        Número da mesa
+                        <input type="number" name="mesa_numero" value="<?= $numeroMesaAtual ?>" required min="1">
+                    </label>
+
+                    <label>
+                        PIN da mesa
+                        <input type="text" name="mesa_pin" required placeholder="Ex.: 4829">
                     </label>
 
                     <label>
@@ -140,13 +156,13 @@ $labelMesaAtual = 'Mesa ' . str_pad((string) ($mesaAtual['numero'] ?? $mesaAtual
                     </label>
 
                     <label>
-                        PIN / Senha rápida (se houver)
-                        <input type="text" name="senha_temporaria" placeholder="Opcional">
+                        Senha da comanda
+                        <input type="password" name="senha_comanda" required placeholder="Senha da comanda">
                     </label>
 
                     <div class="acoes-linha">
                         <button type="submit" class="btn-roxo">Entrar na Comanda</button>
-                        <a href="?rota=comanda_sair&mesa=<?= (int) $mesaAtual['id'] ?>" class="btn-secundario">Sair</a>
+                        <a href="index.php?rota=comanda-sair" class="btn-secundario">Sair</a>
                     </div>
                 </form>
 
@@ -157,14 +173,14 @@ $labelMesaAtual = 'Mesa ' . str_pad((string) ($mesaAtual['numero'] ?? $mesaAtual
                         $qtdItem = (int) ($p['quantidade'] ?? $p['qtd'] ?? 1);
                         $total += $precoUnit * $qtdItem;
                     }
-                    $nomeComandaLogada = $comandaLogada['nome_cliente'] ?? $comandaLogada['cliente'] ?? '';
+                    $estaLogadoNaComanda = ($comandaIdLogada > 0);
                 ?>
 
-                <div class="pedidos-box<?= !$comandaLogada ? ' bloqueado' : '' ?>">
+                <div class="pedidos-box<?= !$estaLogadoNaComanda ? ' bloqueado' : '' ?>">
                     <div class="pedidos-cabecalho">
                         <div>
-                            <?php if ($comandaLogada): ?>
-                                <h3>Comanda #<?= (int) $comandaLogada['id'] ?> — <?= e($nomeComandaLogada) ?></h3>
+                            <?php if ($estaLogadoNaComanda): ?>
+                                <h3>Comanda #<?= $comandaIdLogada ?><?= $clienteLogadoNome !== '' ? ' — ' . e($clienteLogadoNome) : '' ?></h3>
                                 <span class="texto-suave">Logado • Pedidos individuais</span>
                             <?php else: ?>
                                 <h3>Nenhuma comanda logada</h3>
@@ -174,13 +190,12 @@ $labelMesaAtual = 'Mesa ' . str_pad((string) ($mesaAtual['numero'] ?? $mesaAtual
                         <strong class="total-dourado">R$ <?= number_format($total, 2, ',', '.') ?></strong>
                     </div>
 
-                    <form class="form-pedido" method="POST" action="?rota=pedido_criar">
-                        <input type="hidden" name="mesa_id" value="<?= (int) $mesaAtual['id'] ?>">
-                        <input type="hidden" name="comanda_id" value="<?= (int) ($comandaLogada['id'] ?? 0) ?>">
+                    <form class="form-pedido" method="POST" action="index.php?rota=pedido-fazer">
+                        <input type="hidden" name="comanda_id" value="<?= $comandaIdLogada ?>">
 
                         <label>
                             Item do cardápio
-                            <select name="produto_id" <?= !$comandaLogada ? 'disabled' : '' ?>>
+                            <select name="produto_id" <?= !$estaLogadoNaComanda ? 'disabled' : '' ?>>
                                 <?php foreach ($itensCardapio as $item): ?>
                                     <option value="<?= (int) $item['id'] ?>">
                                         <?= e($item['nome']) ?> – R$ <?= number_format((float) $item['preco'], 2, ',', '.') ?>
@@ -191,10 +206,10 @@ $labelMesaAtual = 'Mesa ' . str_pad((string) ($mesaAtual['numero'] ?? $mesaAtual
 
                         <label>
                             Qtd
-                            <input type="number" name="quantidade" min="1" max="20" value="1" <?= !$comandaLogada ? 'disabled' : '' ?>>
+                            <input type="number" name="quantidade" min="1" max="20" value="1" <?= !$estaLogadoNaComanda ? 'disabled' : '' ?>>
                         </label>
 
-                        <button type="submit" class="btn-dourado" <?= !$comandaLogada ? 'disabled' : '' ?>>Pedir</button>
+                        <button type="submit" class="btn-dourado" <?= !$estaLogadoNaComanda ? 'disabled' : '' ?>>Pedir</button>
                     </form>
 
                     <?php if (empty($pedidos)): ?>
