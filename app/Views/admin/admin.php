@@ -20,28 +20,27 @@ unset($_SESSION['sucesso'], $_SESSION['erro']);
     <link rel="stylesheet" href="public/css/toca.css">
 </head>
 <body>
-    <header class="toca-header">
-        <div class="toca-header-inner">
-            <div>
-                <h1>A Toca da Bruxa</h1>
-                <p>Painel Admin • Mesas e Comandas</p>
-            </div>
-            <nav class="toca-nav">
-                <a href="index.php?rota=mesas" class="ativo">Mesas e Comandas</a>
-                <a href="index.php?rota=pedidos-pendentes">Pedidos</a>
-                <a href="index.php?rota=jogos">Jogos</a>
-                <a href="index.php?rota=cardapio">Cardápio</a>
-                <a href="index.php?rota=logout">Sair</a>
-            </nav>
-        </div>
-    </header>
+    <?php require __DIR__ . '/../partials/header.php'; ?>
 
     <main class="toca-container">
         <?php if ($mensagemErro !== ''): ?>
-            <p class="msg-aviso"><?= e($mensagemErro) ?></p>
+            <div class="toast-aviso toast-erro" id="toast-msg">
+                <span><?= e($mensagemErro) ?></span>
+                <button type="button" class="toast-fechar" onclick="this.parentElement.remove()">×</button>
+            </div>
         <?php elseif ($mensagemSucesso !== ''): ?>
-            <p class="msg-aviso"><?= e($mensagemSucesso) ?></p>
+            <div class="toast-aviso toast-sucesso" id="toast-msg">
+                <span><?= e($mensagemSucesso) ?></span>
+                <button type="button" class="toast-fechar" onclick="this.parentElement.remove()">×</button>
+            </div>
         <?php endif; ?>
+
+        <script>
+            const toast = document.getElementById('toast-msg');
+            if (toast) {
+                setTimeout(() => toast.remove(), 3500);
+            }
+        </script>
 
         <!-- Controle das Mesas -->
         <section class="bloco-secao">
@@ -55,10 +54,10 @@ unset($_SESSION['sucesso'], $_SESSION['erro']);
             <?php else: ?>
                 <div class="grid-mesas">
                     <?php foreach ($mesas as $mesa):
-                        $idMesa = (int) ($mesa->id ?? $mesa['id'] ?? 0);
-                        $numMesa = (int) ($mesa->numeroDaMesa ?? $mesa['numero'] ?? $idMesa);
-                        $statusMesa = (string) ($mesa->status ?? $mesa['status'] ?? 'livre');
-                        $pinMesa = (string) ($mesa->pinAtual ?? $mesa->pin_atual ?? $mesa['pin_atual'] ?? '');
+                        $idMesa = (int) ($mesa->id ?? 0);
+                        $numMesa = (int) ($mesa->numeroDaMesa ?? $idMesa);
+                        $statusMesa = (string) ($mesa->status ?? 'livre');
+                        $pinMesa = (string) ($mesa->pinAtual ?? '');
                         $ativa = ($mesaSelecionadaId === $idMesa);
                         $tituloMesa = 'Mesa ' . str_pad((string) $numMesa, 2, '0', STR_PAD_LEFT);
                     ?>
@@ -101,14 +100,15 @@ unset($_SESSION['sucesso'], $_SESSION['erro']);
                 <p class="texto-suave">Cadastre uma comanda vinculada a uma mesa ocupada.</p>
 
                 <form class="form-card" method="POST" action="index.php?rota=comanda-abrir">
+                    <input type="hidden" name="origem" value="admin">
                     <label>
                         Mesa
                         <select name="mesa_id" required>
                             <option value="">Selecione a mesa...</option>
                             <?php foreach ($mesas as $mesa):
-                                $idMesa = (int) ($mesa->id ?? $mesa['id'] ?? 0);
-                                $numMesa = (int) ($mesa->numero ?? $mesa['numero'] ?? $idMesa);
-                                $statusMesa = (string) ($mesa->status ?? $mesa['status'] ?? 'livre');
+                                $idMesa = (int) ($mesa->id ?? 0);
+                                $numMesa = (int) ($mesa->numeroDaMesa ?? $idMesa);
+                                $statusMesa = (string) ($mesa->status ?? 'livre');
                             ?>
                                 <option value="<?= $idMesa ?>" <?= $mesaSelecionadaId === $idMesa ? 'selected' : '' ?>>
                                     Mesa <?= str_pad((string) $numMesa, 2, '0', STR_PAD_LEFT) ?> (<?= e($statusMesa) ?>)
@@ -141,9 +141,9 @@ unset($_SESSION['sucesso'], $_SESSION['erro']);
                 <?php else: ?>
                     <div class="lista-comandas">
                         <?php foreach ($comandas as $comanda):
-                            $cId = (int) ($comanda->id ?? $comanda['id'] ?? 0);
-                            $nomeCli = (string) ($comanda->nomeDoCliente ?? $comanda->nome_cliente ?? $comanda['nome_cliente'] ?? '');
-                            $statusComanda = (string) ($comanda->status ?? $comanda['status'] ?? 'aberta');
+                            $cId = (int) ($comanda->id ?? 0);
+                            $nomeCli = (string) ($comanda->nomeDoCliente ?? '');
+                            $statusComanda = (string) ($comanda->status ?? 'aberta');
                         ?>
                             <div class="item-comanda">
                                 <div>

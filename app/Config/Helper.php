@@ -73,11 +73,17 @@
             $extensao = strtolower(pathinfo($imagemArq['name'], PATHINFO_EXTENSION));
 
             if(!in_array($extensao, ['jpg', 'jpeg', 'png', 'webp'])){
-                throw new InvalidArgumentException('Formato de imagem inválido. Use JPG, PNG ou WEBP.');
+                throw new InvalidArgumentException('Formato de imagem inválido. Use JPG, JPEG, PNG ou WEBP.');
             }
 
             $nomeArquivo = uniqid($imagemTipo) . '.' . $extensao;
-            $destino = __DIR__ . '/../../public/img/' . $nomeArquivo;
+            $subpasta    = ($imagemTipo === 'jogo_') ? 'jogos/' : 'produtos/';
+        
+            $destino = __DIR__ . '/../../public/img/' 
+            . $subpasta
+            . $nomeArquivo;
+
+
 
             if (!move_uploaded_file($imagemArq['tmp_name'], $destino)) {
                 throw new Exception('Não foi possível salvar a imagem.');

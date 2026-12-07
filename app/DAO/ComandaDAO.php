@@ -10,7 +10,9 @@
         }
 
         public function listarPorMesa(int $mesaId, string $status = 'aberta'): array{
-            $buscaSql = "SELECT id, nome_cliente, senha_temporaria, mesa_id, status, data_abertura, data_fechamento FROM comandas  WHERE mesa_id = :mesaId";
+            $buscaSql = "SELECT id, nome_cliente, senha_temporaria, mesa_id, status, data_abertura, data_fechamento 
+            FROM comandas  
+            WHERE mesa_id = :mesaId";
             
             $params[":mesaId"] = $mesaId;
         
@@ -22,8 +24,8 @@
             $buscaSql .= " ORDER BY data_abertura ASC";
 
             $stmt = $this->pdo->prepare($buscaSql);
-            $stmt->execute();
-            $comandas =[$params];
+            $stmt->execute($params);
+            $comandas =[];
             while($colunaTab = $stmt->fetch()) {
                 $comandas[] = new Comanda(
                 id: $colunaTab['id'],

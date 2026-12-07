@@ -71,12 +71,15 @@ body {
     padding: 0.55rem 0.9rem;
     border-radius: 8px;
     font-size: 0.9rem;
+    transition: all 0.2s ease;
 }
 
 .toca-nav a:hover,
+.toca-nav a.ativo,
 .btn-secundario:hover {
     border-color: #eab308;
     color: #eab308;
+    background-color: #241936;
 }
 
 .btn-roxo,
@@ -150,4 +153,241 @@ select {
     font-size: 0.92rem;
 }
 
-.form-
+.form-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    margin-top: 0.9rem;
+}
+
+.form-pedido {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    align-items: flex-end;
+    margin: 0.9rem 0;
+}
+
+/* ================= SEÇÕES, MESAS E COMANDAS ================= */
+.bloco-secao {
+    background-color: #1c1824;
+    border: 1px solid #362e47;
+    border-radius: 12px;
+    padding: 1.25rem;
+}
+
+.secao-topo,
+.pedidos-cabecalho,
+.item-comanda {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.texto-suave {
+    color: #b8b0c8;
+    font-size: 0.9rem;
+}
+
+.pill-destaque {
+    background-color: #241936;
+    border: 1px solid #7c3aed;
+    color: #eab308;
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.grid-mesas {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 0.9rem;
+    margin-top: 1rem;
+}
+
+.card-mesa {
+    background-color: #252030;
+    border: 1px solid #362e47;
+    border-radius: 10px;
+    padding: 0.9rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    text-decoration: none;
+    color: #f4f1fa;
+}
+
+.card-mesa.ativa {
+    border-color: #eab308;
+    background-color: #241936;
+}
+
+.grid-interna {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 1.25rem;
+}
+
+.lista-comandas-box {
+    margin-top: 1.25rem;
+}
+
+.lista-comandas {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    margin-top: 0.75rem;
+}
+
+.item-comanda {
+    background-color: #252030;
+    border: 1px solid #362e47;
+    border-radius: 8px;
+    padding: 0.75rem 0.9rem;
+}
+
+.item-comanda.selecionada {
+    border-color: #eab308;
+}
+
+.pedidos-box {
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid #362e47;
+}
+
+.pedidos-box.bloqueado {
+    opacity: 0.65;
+}
+
+.total-dourado {
+    color: #eab308;
+    font-size: 1.15rem;
+}
+
+.lista-pedidos {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    margin-top: 0.75rem;
+}
+
+.lista-pedidos li {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.45rem 0.65rem;
+    background-color: #252030;
+    border-radius: 6px;
+    font-size: 0.9rem;
+}
+
+/* ================= JOGOS E CARDÁPIO ================= */
+.toca-busca {
+    background-color: #1c1824;
+    border: 1px solid #362e47;
+    border-radius: 12px;
+    padding: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    align-items: flex-end;
+}
+
+.toca-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1rem;
+}
+
+.toca-card {
+    background-color: #1c1824;
+    border: 1px solid #362e47;
+    border-radius: 12px;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.toca-card img,
+.toca-sem-imagem {
+    width: 100%;
+    height: 170px;
+    border-radius: 8px;
+}
+
+.toca-card img {
+    object-fit: cover;
+}
+
+.toca-sem-imagem {
+    background-color: #252030;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #b8b0c8;
+    font-size: 0.85rem;
+}
+
+.toca-status {
+    align-self: flex-start;
+    background-color: #241936;
+    color: #eab308;
+    border: 1px solid #362e47;
+    border-radius: 6px;
+    padding: 0.2rem 0.55rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+/* ================= NOTIFICAÇÃO FLUTUANTE (TOAST) ================= */
+.toast-aviso {
+    position: fixed;
+    top: 1.25rem;
+    right: 1.25rem;
+    z-index: 9999;
+    padding: 0.9rem 1.25rem;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: #fff;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    animation: toastEntrar 0.3s ease forwards;
+}
+
+.toast-sucesso {
+    background: #1e1b2e;
+    border-left: 5px solid #eab308;
+}
+
+.toast-erro {
+    background: #2b161d;
+    border-left: 5px solid #ef4444;
+}
+
+.toast-fechar {
+    background: none;
+    border: none;
+    color: #bbb;
+    font-size: 1.1rem;
+    cursor: pointer;
+    padding: 0;
+}
+
+@keyframes toastEntrar {
+    from {
+        opacity: 0;
+        transform: translateY(-12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

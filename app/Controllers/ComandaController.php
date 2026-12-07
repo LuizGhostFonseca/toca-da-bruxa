@@ -20,20 +20,34 @@ class ComandaController {
         Autenticador::exigirEquipe();
 
         $mesaId = (int) ($_GET['mesa_id'] ?? $_POST['mesa_id'] ?? 0);
-        $comandas = $this->comandaDAO->listarPorMesa($mesaId) ?? 0;
-        require __DIR__ . '/../Views/admin/mesas.php';
+        $comandas = $this->comandaDAO->listarPorMesa($mesaId);
+        $mesas = $this->mesaDAO->listarMesas();
+        require __DIR__ . '/../Views/admin/admin.php';
     }
 
     public function abrirComanda(): void {
-        Autenticador::exigirEquipe();
 
         $mesaId        = (int) ($_POST['mesa_id'] ?? 0);
         $nomeDoCliente = trim($_POST['nomeDoCliente'] ?? '');
         $senhaTemp     = trim($_POST['senhaTemp'] ?? '');
+        $origem = ($_POST['origem'] ?? '') === 'admin' ? 'admin' : 'home';
+
+        $destino = $origem === 'admin'
+            ? 'index.php?rota=comandas-listar&mesa_id=' . $mesaId
+            : 'index.php?rota=home&mesa_id=' . $mesaId;
 
         if ($mesaId <= 0 || empty($nomeDoCliente) || empty($senhaTemp)) {
             $_SESSION['erro'] = 'Informe a mesa, o nome do cliente e a senha da comanda.';
-            header('Location: index.php?rota=mesas');
+            header('Location: index.php?rota=admin');
+            exit;
+        }
+
+        
+        $mesa = $this->mesaDAO->buscarPorId($mesaId);
+
+        if(!$mesa || $mesa->status !== 'ocupada'){
+            $_SESSION['erro'] = 'Erro ao abrir a comanda. É necessario uma mesa estar em uso para abrir uma comanda.';
+            header('Location: '. $destino);
             exit;
         }
 
@@ -47,11 +61,12 @@ class ComandaController {
 
         if ($this->comandaDAO->abrirComanda($comanda)) {
             $_SESSION['sucesso'] = 'Comanda aberta com sucesso!';
+            
         } else {
             $_SESSION['erro'] = 'Erro ao abrir a comanda.';
         }
 
-        header('Location: index.php?rota=mesas');
+        header('Location: '. $destino);
         exit;
     }
 
@@ -66,7 +81,7 @@ class ComandaController {
             $_SESSION['erro'] = 'Falha ao fechar a comanda.';
         }
 
-        header('Location: index.php?rota=mesas');
+        header('Location: index.php?rota=admin');
         exit;
     }
 
@@ -78,7 +93,7 @@ class ComandaController {
 
         if ($numeroMesa <= 0 || empty($pinMesa) || empty($nomeCliente) || empty($senhaComanda)) {
             $_SESSION['erro'] = 'Preencha o número da mesa, PIN, seu nome e a senha da comanda.';
-            header('Location: index.php?rota=mesas');
+            header('Location: index.php?rota=home');
             exit;
         }
 
@@ -96,7 +111,7 @@ class ComandaController {
                     $_SESSION['cliente_nome'] = $comanda->nomeDoCliente;
                     $_SESSION['sucesso']      = 'Acesso liberado! Bem-vindo, ' . $comanda->nomeDoCliente . '.';
 
-                    header('Location: index.php?rota=cardapio');
+                    header('Location: index.php?rota=home');
                     exit;
                 }
             }
@@ -106,14 +121,14 @@ class ComandaController {
             $_SESSION['erro'] = 'Mesa inválida, livre ou PIN incorreto.';
         }
 
-        header('Location: index.php?rota=mesas');
+        header('Location: index.php?rota=admin');
         exit;
     }
 
     public function sairComanda(): void {
         unset($_SESSION['comanda_id'], $_SESSION['mesa_id'], $_SESSION['cliente_nome']);
         $_SESSION['sucesso'] = 'Você saiu da comanda.';
-        header('Location: index.php?rota=mesas');
+        header('Location: index.php?rota=home');
         exit;
     }
 }

@@ -20,7 +20,7 @@
 
             $produtos = $this->produtoDAO->listarCardapio($nomeDoProduto, $categoria);
 
-            require __DIR__ . '/../Views/cardapio/index.php';
+            require __DIR__ . '/../Views/cardapio/cardapio.php';
         }
 
         public function listarInativo(): void {
@@ -31,7 +31,7 @@
 
             $produtos = $this->produtoDAO->listarInativos($nomeDoProduto, $categoria);
 
-            require __DIR__ . '/../Views/cardapio/index.php';
+            require __DIR__ . '/../Views/cardapio/cardapio.php';
         }
 
         public function cadastrar(): void {

@@ -3,25 +3,11 @@ function e($valor): string {
     return htmlspecialchars((string) ($valor ?? ''), ENT_QUOTES, 'UTF-8');
 }
 
-$mesas = is_array($mesas ?? null) ? $mesas : [
-    ['id' => 1, 'numero' => 1, 'status' => 'livre', 'comandas_abertas' => 0],
-    ['id' => 2, 'numero' => 2, 'status' => 'ocupada', 'comandas_abertas' => 2],
-    ['id' => 3, 'numero' => 3, 'status' => 'livre', 'comandas_abertas' => 0],
-    ['id' => 4, 'numero' => 4, 'status' => 'ocupada', 'comandas_abertas' => 1],
-    ['id' => 5, 'numero' => 5, 'status' => 'livre', 'comandas_abertas' => 0],
-];
-
-$mesaAtual = is_array($mesaAtual ?? null) ? $mesaAtual : $mesas[0];
+$mesas = is_array($mesas ?? null) ? $mesas : [];
+$mesaAtual = is_array($mesaAtual ?? null) ? $mesaAtual : ($mesas[0] ?? ['id' => 0, 'numero' => 0, 'status' => 'livre']);
 $comandas = is_array($comandas ?? null) ? $comandas : [];
 $pedidos = is_array($pedidos ?? null) ? $pedidos : [];
-
-$itensCardapio = is_array($itensCardapio ?? null) ? $itensCardapio : [
-    ['id' => 1, 'nome' => 'Caldeirão de Batatas Rústicas', 'preco' => 32.90],
-    ['id' => 2, 'nome' => 'Hambúrguer do Feiticeiro', 'preco' => 38.50],
-    ['id' => 3, 'nome' => 'Poção de Mana (Soda Italiana)', 'preco' => 16.00],
-    ['id' => 4, 'nome' => 'Poção de Vida (Frutas Vermelhas)', 'preco' => 16.00],
-    ['id' => 5, 'nome' => 'Brownie da Floresta Negra', 'preco' => 22.00],
-];
+$itensCardapio = is_array($itensCardapio ?? null) ? $itensCardapio : [];
 
 $comandaIdLogada = (int) ($_SESSION['comanda_id'] ?? 0);
 $clienteLogadoNome = (string) ($_SESSION['cliente_nome'] ?? '');
@@ -43,26 +29,28 @@ $labelMesaAtual = 'Mesa ' . str_pad((string) $numeroMesaAtual, 2, '0', STR_PAD_L
     <link rel="stylesheet" href="public/css/toca.css">
 </head>
 <body>
-    <header class="toca-header">
-        <div class="toca-header-inner">
-            <div>
-                <h1>A Toca da Bruxa</h1>
-                <p>Mesas, Comandas e Pedidos</p>
-            </div>
-            <nav class="toca-nav">
-                <a href="index.php?rota=jogos">Catálogo de Jogos</a>
-                <a href="index.php?rota=cardapio">Cardápio</a>
-                <a href="index.php?rota=mesas">Admin / Mesas</a>
-            </nav>
-        </div>
-    </header>
+    <?php require __DIR__ . '/../partials/header.php'; ?>
 
     <main class="toca-container">
+        
         <?php if ($mensagemErro !== ''): ?>
-            <p class="msg-aviso"><?= e($mensagemErro) ?></p>
+            <div class="toast-aviso toast-erro" id="toast-msg">
+                <span><?= e($mensagemErro) ?></span>
+                <button type="button" class="toast-fechar" onclick="this.parentElement.remove()">×</button>
+            </div>
         <?php elseif ($mensagemSucesso !== ''): ?>
-            <p class="msg-aviso"><?= e($mensagemSucesso) ?></p>
+            <div class="toast-aviso toast-sucesso" id="toast-msg">
+                <span><?= e($mensagemSucesso) ?></span>
+                <button type="button" class="toast-fechar" onclick="this.parentElement.remove()">×</button>
+            </div>
         <?php endif; ?>
+
+        <script>
+            const toast = document.getElementById('toast-msg');
+            if (toast) {
+                setTimeout(() => toast.remove(), 3500);
+            }
+        </script>
 
         <section class="bloco-secao">
             <div class="secao-topo">
@@ -91,6 +79,7 @@ $labelMesaAtual = 'Mesa ' . str_pad((string) $numeroMesaAtual, 2, '0', STR_PAD_L
                 <p class="texto-suave">Abra uma comanda ou escolha uma comanda aberta para logar.</p>
 
                 <form class="form-card" method="POST" action="index.php?rota=comanda-abrir">
+                    <input type="hidden" name="origem" value="home">
                     <h3>Abrir Nova Comanda</h3>
                     <input type="hidden" name="mesa_id" value="<?= (int) $mesaAtual['id'] ?>">
 

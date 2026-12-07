@@ -18,7 +18,7 @@ class PedidoController {
 
         if ($comandaId <= 0) {
             $_SESSION['erro'] = 'Nenhuma comanda ligada a esse pedido.';
-            header('Location: index.php?rota=mesas');
+            header('Location: index.php?rota=home');
             exit;   
         }
         
@@ -43,7 +43,7 @@ class PedidoController {
             $_SESSION['erro'] = 'Selecione um produto e uma quantidade válida.';
         }
 
-        header('Location: index.php?rota=cardapio');
+        header('Location: index.php?rota=home');
         exit;
     }
 
@@ -52,7 +52,7 @@ class PedidoController {
 
         if ($comandaId <= 0) {
             $_SESSION['erro'] = 'Comanda não identificada.';
-            header('Location: index.php?rota=mesas');
+            header('Location: index.php?rota=admin');
             exit;
         }
 

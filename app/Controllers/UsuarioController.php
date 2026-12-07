@@ -15,7 +15,7 @@
         public function exibirLogin() : void {
 
             if(Autenticador::estaLogado()){
-                header("Location: index.php?rota=mesas");
+                header("Location: index.php?rota=home");
                 exit;
             };
             require __DIR__ . '/../Views/usuarios/login.php';
@@ -74,8 +74,15 @@
                     nomeDoUsuario: $nome
                 );
 
-                $this->usuarioDAO->cadastrarUsuario($usuario);
-                $_SESSION['sucesso'] = 'Usuário cadastrado com sucesso';         
+               try {
+                    if ($this->usuarioDAO->cadastrarUsuario($usuario)) {
+                        $_SESSION['sucesso'] = 'Usuário cadastrado com sucesso';
+                    } else {
+                        $_SESSION['erro'] = 'Erro ao cadastrar usuário.';
+                    }
+                } catch (PDOException $e) {
+                    $_SESSION['erro'] = 'Este e-mail já está cadastrado.';
+                }
 
             } else {
                 $_SESSION['erro'] = 'Preencha email e senha';

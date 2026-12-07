@@ -37,7 +37,7 @@
             $stmt = $this->pdo->prepare($sql);
             return $stmt->execute([
                 ':numero' => $mesa->numeroDaMesa,
-                ':pinAtual' => $mesa->pinAtual,
+                ':pin_atual' => $mesa->pinAtual,
                 ':status' => $mesa->status
             ]);
 
@@ -134,7 +134,9 @@
             }
             return new Mesa(
                 id: $colunaTab['id'],
-                pinAtual: $colunaTab['pin_atual']
+                numeroDaMesa: $colunaTab['numero'],
+                pinAtual: $colunaTab['pin_atual'],
+                status: $colunaTab['status']
             );
         
     }

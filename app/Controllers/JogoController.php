@@ -22,7 +22,7 @@
             
             $jogos = $this->jogoDAO->listarJogos($nomeDoJogo, $categoria, $qtdJogadores, $duracaoJogo, $status);
 
-            require __DIR__ . '/../Views/jogos/index.php';
+            require __DIR__ . '/../Views/jogos/jogos.php';
             
         }
 
@@ -37,7 +37,7 @@
             
             $jogos = $this->jogoDAO->listarInativos($nomeDoJogo, $categoria, $qtdJogadores, $duracaoJogo, $status);
 
-            require __DIR__ . '/../Views/jogos/index.php';
+            require __DIR__ . '/../Views/jogos/jogos.php';
             
         }
 
